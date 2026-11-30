@@ -23,7 +23,13 @@ const AIChatApp = (function() {
 
   function loadHistory() {
     try {
-      return JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+      const parsed = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+      // A value that parses but isn't a message list (a string, a number,
+      // an object) used to crash initChat on history.forEach — and entries
+      // without string role/text rendered as "null"/"undefined". Keep only
+      // well-formed messages, like notes/tasks already do.
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((m) => m && typeof m.role === 'string' && typeof m.text === 'string');
     } catch (e) {
       return [];
     }
