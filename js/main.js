@@ -144,10 +144,17 @@ function setupDesktopIcons() {
   try {
     saved = JSON.parse(localStorage.getItem('moonos-icon-pos') || '{}');
   } catch (e) {}
+  // A stored value that parses but isn't a position map (the literal
+  // "null") used to crash the icon loop on saved[...] — the access sits
+  // outside the try. Reset anything that isn't an object.
+  if (!saved || typeof saved !== 'object') saved = {};
 
   document.querySelectorAll('.desktop-icon').forEach((icon) => {
     const p = saved[icon.getAttribute('data-path')];
-    if (p) {
+    // Positions are saved as {left:'Npx', top:'Npx'} strings — a junk
+    // entry (numbers, nulls) used to be applied verbatim, leaving icons
+    // at invalid coordinates. Apply only well-formed entries.
+    if (p && typeof p.left === 'string' && typeof p.top === 'string') {
       icon.style.position = 'absolute';
       icon.style.left = p.left;
       icon.style.top = p.top;
