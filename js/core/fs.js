@@ -161,11 +161,13 @@ const FS = (function() {
 
   // ls: list a directory's children as { name, type }, sorted with
   // folders first then alphabetical. On a file path it returns just
-  // the file's own name, mimicking real ls behaviour.
+  // that file, in the same { name, type } shape — callers read e.name
+  // and e.type, so a bare string here made `ls readme.txt` print
+  // "undefined" in the terminal.
   function ls(pathStr = '.', cwd = HOME_PATH) {
     const item = getNode(pathStr, cwd);
     if (!item) throw new Error('no such file or directory');
-    if (item.node.type !== 'dir') return [item.name];
+    if (item.node.type !== 'dir') return [{ name: item.name, type: 'file' }];
 
     const entries = [];
     for (const name in item.node.children) {
