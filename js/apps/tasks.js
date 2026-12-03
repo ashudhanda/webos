@@ -116,9 +116,9 @@ const TasksApp = (function() {
         const row = document.createElement('div');
         row.className = 'task-row' + (t.done ? ' done' : '');
         row.innerHTML = `
-          <button class="task-check" title="toggle done">${t.done ? '✓' : ''}</button>
+          <button class="task-check" title="toggle done" aria-label="Toggle done for ${escapeHtml(t.text)}">${t.done ? '✓' : ''}</button>
           <span class="task-text">${escapeHtml(t.text)}</span>
-          <button class="task-del" title="delete">×</button>
+          <button class="task-del" title="delete" aria-label="Delete ${escapeHtml(t.text)}">×</button>
         `;
         row.querySelector('.task-check').addEventListener('click', () => {
           t.done = !t.done;
