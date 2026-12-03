@@ -78,11 +78,14 @@ const TerminalApp = (function() {
 
     // printPromptEcho: echo the submitted command back as a fake prompt
     // line, so the history above looks like a real shell session.
+    // The path goes through escapeHtml: cwd can contain a crafted
+    // directory name (mkdir '<img ...>' then cd into it), and raw it
+    // would inject markup into the terminal output.
     function printPromptEcho(cmdText) {
       const line = document.createElement('div');
       line.className = 'terminal-prompt-row';
       line.innerHTML = `
-        <span class="term-user">ashu@moonos</span><span class="term-colon">:</span><span class="term-path">${getShortPath(cwd)}</span><span class="term-dollar">$</span>
+        <span class="term-user">ashu@moonos</span><span class="term-colon">:</span><span class="term-path">${escapeHtml(getShortPath(cwd))}</span><span class="term-dollar">$</span>
         <span>${escapeHtml(cmdText)}</span>
       `;
       outputEl.appendChild(line);
