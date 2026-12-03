@@ -53,7 +53,11 @@ const SettingsApp = (function() {
     function switchTab(tabName) {
       activeTab = tabName;
       container.querySelectorAll('.settings-tab-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+        const isActive = btn.getAttribute('data-tab') === tabName;
+        btn.classList.toggle('active', isActive);
+        // aria-pressed mirrors the active class so screen readers also
+        // know which tab is selected (the class alone is invisible)
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
 
       if (tabName === 'appearance') {
@@ -152,7 +156,7 @@ const SettingsApp = (function() {
             <div>Kernel: 6.9.1-moon #1 SMP x86_64</div>
             <div>Window Manager: moonwm 1.0</div>
             <div>Virtual Filesystem: 100% in-memory / localStorage</div>
-            <div>Zero external runtime dependencies</div>
+            <div>No build step, no npm packages — plain HTML, CSS and JS</div>
           </div>
         </div>
       `;
