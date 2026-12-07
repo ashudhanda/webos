@@ -214,6 +214,16 @@ const ClockApp = (function() {
     let tmEndAt = 0;
     let audio = null;
 
+    // readTimerInputs: minutes/seconds typed by the user, clamped to the
+    // inputs' own limits (0-999 min, 0-59 sec) — a typed value ignores
+    // the min/max attributes, so an unclamped 5000 min used to become a
+    // real 83-hour countdown.
+    function readTimerInputs() {
+      const m = Math.max(0, Math.min(999, parseInt(tmMin.value, 10) || 0));
+      const s = Math.max(0, Math.min(59, parseInt(tmSec.value, 10) || 0));
+      return { m, s };
+    }
+
     function tmRender() {
       const s = Math.max(0, Math.ceil(tmLeft / 1000));
       tmDisplay.textContent = pad(Math.floor(s / 60)) + ':' + pad(s % 60);
@@ -269,8 +279,7 @@ const ClockApp = (function() {
         return;
       }
       if (tmLeft <= 0) {
-        const m = Math.max(0, parseInt(tmMin.value, 10) || 0);
-        const s = Math.max(0, Math.min(59, parseInt(tmSec.value, 10) || 0));
+        const { m, s } = readTimerInputs();
         tmTotal = (m * 60 + s) * 1000;
         if (tmTotal <= 0) {
           tmStatus.textContent = 'set a time first';
@@ -302,8 +311,7 @@ const ClockApp = (function() {
     tmReset.addEventListener('click', () => {
       tmRunning = false;
       tmStopTick();
-      const m = Math.max(0, parseInt(tmMin.value, 10) || 0);
-      const s = Math.max(0, Math.min(59, parseInt(tmSec.value, 10) || 0));
+      const { m, s } = readTimerInputs();
       tmTotal = (m * 60 + s) * 1000 || 5 * 60 * 1000;
       tmLeft = tmTotal;
       tmStart.textContent = 'start';
@@ -314,8 +322,7 @@ const ClockApp = (function() {
     [tmMin, tmSec].forEach((inp) => {
       inp.addEventListener('change', () => {
         if (!tmRunning && tmLeft === tmTotal) {
-          const m = Math.max(0, parseInt(tmMin.value, 10) || 0);
-          const s = Math.max(0, Math.min(59, parseInt(tmSec.value, 10) || 0));
+          const { m, s } = readTimerInputs();
           tmTotal = (m * 60 + s) * 1000;
           tmLeft = tmTotal;
           tmRender();
