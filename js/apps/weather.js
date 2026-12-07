@@ -198,7 +198,9 @@ const WeatherApp = (function() {
     // restore last city
     try {
       const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-      if (saved && saved.latitude != null) {
+      // both coordinates are needed to build the forecast URL — a saved
+      // value with only latitude used to fetch ...longitude=undefined
+      if (saved && saved.latitude != null && saved.longitude != null) {
         searchEl.value = saved.name || '';
         loadWeather(saved);
       }
