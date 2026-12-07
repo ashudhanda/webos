@@ -303,8 +303,12 @@ const FilesApp = (function() {
       // throws "no such file" — which used to surface as a bogus error
       // toast right after a successful rename
       let committed = false;
+      // Escape must cancel, not commit: removing the input (renderContent
+      // below) fires blur, and the blur handler would otherwise commit
+      // the typed name — so Escape marks the edit cancelled first.
+      let cancelled = false;
       function commit() {
-        if (committed) return;
+        if (committed || cancelled) return;
         committed = true;
         const newName = input.value.trim();
         if (newName && newName !== oldName) {
@@ -322,6 +326,7 @@ const FilesApp = (function() {
         if (e.key === 'Enter') {
           commit();
         } else if (e.key === 'Escape') {
+          cancelled = true;
           renderContent();
         }
       });
