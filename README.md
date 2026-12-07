@@ -21,8 +21,8 @@ hit enter) and you're in. no password.
   in the terminal shows up here instantly
 - **Text Editor** — opens files from the fs, autosaves as you type
 - **Calculator** — full keyboard support
-- **Settings** — 4 full themes (moon, mars, earth, saturn) plus
-  extra wallpapers for each
+- **Settings** — 4 full themes (moon, mars, earth, saturn); each theme
+  also brings its own animated wallpaper and ambient sound
 - **System Monitor** — fake but alive, htop style
 - **Sticky Notes** — quick sticky notes on the desktop, autosaved as you type
 - **Snake** — the classic, arrows/wasd to steer, high score saved
