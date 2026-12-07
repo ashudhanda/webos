@@ -157,9 +157,13 @@ const CalendarApp = (function() {
 
     function renderEvents() {
       selEl.textContent = pretty(selected);
-      const list = (events[selected] || []).slice().sort((a, b) =>
-        (a.time || '99') < (b.time || '99') ? -1 : 1
-      );
+      // events without a time sort last ('99'); equal times return 0 so
+      // the sort stays stable instead of shuffling same-time events.
+      const list = (events[selected] || []).slice().sort((a, b) => {
+        const ta = a.time || '99';
+        const tb = b.time || '99';
+        return ta < tb ? -1 : ta > tb ? 1 : 0;
+      });
       if (!list.length) {
         listEl.innerHTML = '<div class="cal-app-empty">no events — add one below</div>';
         return;
