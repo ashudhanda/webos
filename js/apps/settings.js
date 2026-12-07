@@ -8,11 +8,15 @@
 // mismatched theme + wallpaper combo.
 
 const SettingsApp = (function() {
+  const TABS = ['appearance', 'about'];
+
   // open: create the Settings window. options.tab deep-links straight to
   // a tab — the desktop context menu's "change theme" entry uses
   // {tab: 'appearance'} to land on the theme cards.
   function open(options = {}) {
-    const initialTab = options.tab || 'appearance';
+    // an unknown tab (typo in a deep-link) used to render an empty
+    // content pane — fall back to appearance instead.
+    const initialTab = TABS.includes(options.tab) ? options.tab : 'appearance';
     WM.createWindow({
       id: 'settings',
       title: 'Settings',
@@ -51,6 +55,7 @@ const SettingsApp = (function() {
     // switchTab: highlight the active sidebar button and re-render the
     // content pane for the chosen tab.
     function switchTab(tabName) {
+      if (!TABS.includes(tabName)) tabName = 'appearance';
       activeTab = tabName;
       container.querySelectorAll('.settings-tab-btn').forEach((btn) => {
         const isActive = btn.getAttribute('data-tab') === tabName;
