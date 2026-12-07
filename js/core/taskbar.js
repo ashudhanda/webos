@@ -232,8 +232,8 @@ const Taskbar = (function() {
 
   // open an app with a three-tier fallback: reuse the existing window via
   // the window manager (un-minimizing it first), otherwise delegate to the
-  // Apps registry, otherwise log as a last resort so a missing registry
-  // never throws. running dots refresh after every attempt.
+  // Apps registry, otherwise show an error toast as a last resort so a
+  // missing registry never throws. running dots refresh after every attempt.
   function launchOrFocusApp(id) {
     if (window.WM && WM.getWindow(id)) {
       const win = WM.getWindow(id);
@@ -251,7 +251,9 @@ const Taskbar = (function() {
     } else if (window.Apps && typeof Apps.launch === 'function') {
       Apps.launch(id);
     } else {
-      console.log('open', id);
+      // neither the window manager nor the app registry could open this
+      // id — tell the user instead of logging to a console nobody sees.
+      if (window.Notify) Notify.show('Could not open app: ' + id, 'error');
     }
     updateRunningDots();
   }
