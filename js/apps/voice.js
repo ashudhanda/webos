@@ -290,7 +290,11 @@ const VoiceApp = (function() {
         reply = 'Hello! How can I help?';
       } else if (/who are you|your name/.test(cmd)) {
         reply = 'I am the moonOS voice assistant, at your service.';
-      } else if (/\b(bye|goodbye|stop)\b/.test(cmd)) {
+      } else if (/^(bye|goodbye)\b/.test(cmd) || cmd === 'stop') {
+        // Anchored: only a goodbye, or a bare "stop", ends the session.
+        // The old unanchored match also fired on "stop the music" or
+        // "stop demo", saying goodbye when the user only wanted
+        // something stopped.
         reply = 'Goodbye! Tap the mic whenever you need me.';
         stopListening();
       } else {
