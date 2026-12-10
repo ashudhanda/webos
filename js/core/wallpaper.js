@@ -294,6 +294,11 @@
     var rot = TAU * t / ROT_PERIOD;
     var i, f;
 
+    // Save/restore around the surface rotation: without the restore the
+    // rotated transform leaked into drawPlanet, so the terminator shadow
+    // (drawn right after this call) slowly orbited the planet instead of
+    // staying on the night side.
+    ctx.save();
     ctx.translate(px, py);
     ctx.rotate(rot);
     ctx.translate(-px, -py);
@@ -349,6 +354,8 @@
         ctx.fill();
       }
     }
+
+    ctx.restore();
   }
 
   function drawRings(px, py, r, cfg, front) {
