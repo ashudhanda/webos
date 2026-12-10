@@ -183,6 +183,12 @@ const Panel = (function() {
         closeAllPopups();
       }
     });
+
+    // Escape closes any open panel popup — keyboard users previously had
+    // no way to dismiss one without clicking elsewhere
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activePopup) closeAllPopups();
+    });
   }
 
   function setupAppMenu() {
