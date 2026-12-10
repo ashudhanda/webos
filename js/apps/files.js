@@ -143,20 +143,43 @@ const FilesApp = (function() {
           nameEl.title = item.name;
           card.appendChild(nameEl);
 
-          // single click select
-          card.addEventListener('click', (e) => {
-            e.stopPropagation();
+          // select/open shared by mouse and keyboard, so both paths stay in sync
+          function selectCard() {
             contentEl.querySelectorAll('.file-card').forEach(c => c.classList.remove('selected'));
             card.classList.add('selected');
             selectedItem = item.name;
+          }
+
+          function openCard() {
+            const target = currentPath + (currentPath === '/' ? '' : '/') + item.name;
+            if (item.type === 'dir') {
+              navigate(target);
+            } else {
+              Apps.launch('editor', { path: target });
+            }
+          }
+
+          // single click select
+          card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectCard();
           });
 
           // double click action
-          card.addEventListener('dblclick', () => {
-            if (item.type === 'dir') {
-              navigate(currentPath + (currentPath === '/' ? '' : '/') + item.name);
-            } else {
-              Apps.launch('editor', { path: currentPath + (currentPath === '/' ? '' : '/') + item.name });
+          card.addEventListener('dblclick', openCard);
+
+          // keyboard: file cards are focusable buttons — Enter opens,
+          // Space selects. Previously mouse-only, so keyboard users could
+          // not open anything in the file manager.
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('role', 'button');
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              openCard();
+            } else if (e.key === ' ') {
+              e.preventDefault();
+              selectCard();
             }
           });
 
@@ -164,9 +187,7 @@ const FilesApp = (function() {
           card.addEventListener('contextmenu', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            contentEl.querySelectorAll('.file-card').forEach(c => c.classList.remove('selected'));
-            card.classList.add('selected');
-            selectedItem = item.name;
+            selectCard();
             showContextMenu(e.clientX, e.clientY, true);
           });
 
