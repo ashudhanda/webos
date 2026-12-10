@@ -138,7 +138,14 @@ const VoiceApp = (function() {
     }
 
     // Ask the camera app to capture a photo; resolves true on success.
+    // The 15s fallback timer is cleared once the photo settles — without
+    // this it stayed alive (and fired a no-op resolve) after every photo.
     function takePhoto() {
+      let fallbackId = null;
+      const settle = (ok) => {
+        if (fallbackId !== null) { clearTimeout(fallbackId); fallbackId = null; }
+        return ok;
+      };
       return new Promise((resolve) => {
         try {
           if (window.CameraApp && typeof CameraApp.capturePhoto === 'function') {
@@ -149,8 +156,8 @@ const VoiceApp = (function() {
         } catch (e) {
           resolve(false);
         }
-        setTimeout(() => resolve(false), 15000);
-      }).then((ok) => !!ok);
+        fallbackId = setTimeout(() => resolve(false), 15000);
+      }).then(settle).then((ok) => !!ok);
     }
 
     const WORD_NUMS = {
