@@ -211,7 +211,12 @@ const MusicApp = (function() {
 
     function playDemo() {
       stopDemo();
-      ensureAudio();
+      // Without audio the demo silently did nothing; say so in the
+      // now-playing line instead of leaving the user wondering.
+      if (!ensureAudio()) {
+        nowNote.textContent = 'audio unavailable';
+        return;
+      }
       const beat = 320;
       let t = 0;
       DEMO.forEach(([midi, beats]) => {
