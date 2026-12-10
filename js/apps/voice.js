@@ -87,7 +87,7 @@ const VoiceApp = (function() {
         ${supported ? '' : '<div class="voice-nosupport">Speech recognition is not supported in this browser. You can still type commands below.</div>'}
         <div class="voice-log"></div>
         <div class="voice-input-row">
-          <input class="voice-text-input" type="text" placeholder="or type a command, e.g. open snake" />
+          <input class="voice-text-input" type="text" aria-label="Type a command" placeholder="or type a command, e.g. open snake" />
           <button class="voice-send-btn">Send</button>
         </div>
         <div class="voice-hint">Try: "open music", "close music", "take a photo", "sum of 9 and 5"</div>
