@@ -314,6 +314,9 @@ const FilesApp = (function() {
       input.type = 'text';
       input.className = 'file-rename-input';
       input.value = oldName;
+      // the input replaces the file name with no visible label, so give
+      // screen readers a name for it
+      input.setAttribute('aria-label', 'Rename file');
 
       nameEl.replaceWith(input);
       input.focus();
