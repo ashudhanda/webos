@@ -27,7 +27,7 @@ hit enter) and you're in. no password.
 - **Sticky Notes** — quick sticky notes on the desktop, autosaved as you type
 - **Snake** — the classic, arrows/wasd to steer, high score saved
 - **Minesweeper** — three difficulties, first click is always safe,
-  right-click to flag, chord clicks work
+  right-click (or F on a focused square) to flag, chord clicks work
 - **Music Studio** — a playable synth piano (Web Audio): click the keys
   or type, switch waveforms and octaves, or hit ▶ for a demo tune
 - **Calendar** — month view with events you add yourself, saved locally
