@@ -82,7 +82,9 @@ const CalcApp = (function() {
         if (resetOnNext || currentInput === 'error') {
           currentInput = '0.';
           resetOnNext = false;
-        } else if (!currentInput.includes('.')) {
+        } else if (!currentInput.includes('.') && !/[eE]/.test(currentInput)) {
+          // No dot on exponent notation either: a tiny % result shows as
+          // "1e-8", and "1e-8." is not a number the evaluator can parse.
           currentInput += '.';
         }
       } else if (['+', '-', '*', '/'].includes(key)) {
@@ -142,8 +144,11 @@ const CalcApp = (function() {
         // sanitize symbols to valid js arithmetic
         expr = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
 
-        // only allow safe characters
-        if (!/^[\d\.\s\+\-\*\/]+$/.test(expr)) {
+        // Only allow safe characters. e/E are included because very
+        // small or large results stringify in exponent notation
+        // ("1e-7"); without them, chaining 1/10000000 + 1 hit 'error'
+        // even though the expression on screen was perfectly valid.
+        if (!/^[\d\.\s\+\-\*\/eE]+$/.test(expr)) {
           throw new Error('invalid characters');
         }
 
