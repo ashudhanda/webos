@@ -189,7 +189,11 @@ const MinesApp = (function() {
       el.classList.toggle('flagged', cell.flagged && !cell.revealed);
       if (cell.revealed) {
         el.textContent = '';
-        el.removeAttribute('aria-label');
+        // Keep an accessible name that states the result: removing the
+        // label left revealed empty squares as nameless buttons, and a
+        // bare digit/emoji says nothing about which square it is.
+        el.setAttribute('aria-label', `cell ${x + 1},${y + 1} revealed` +
+          (cell.mine ? ', mine' : cell.count > 0 ? `, ${cell.count} adjacent mines` : ', empty'));
         if (cell.mine) {
           el.textContent = '💥';
           el.classList.add('exploded');
@@ -199,8 +203,10 @@ const MinesApp = (function() {
         }
       } else if (cell.flagged) {
         el.textContent = '🚩';
+        el.setAttribute('aria-label', `cell ${x + 1},${y + 1} flagged`);
       } else {
         el.textContent = '';
+        el.setAttribute('aria-label', `cell ${x + 1},${y + 1}`);
       }
     }
 
@@ -281,6 +287,7 @@ const MinesApp = (function() {
             const el = cellEl(x, y);
             el.classList.remove('flagged');
             el.textContent = '❌';
+            el.setAttribute('aria-label', `cell ${x + 1},${y + 1} wrongly flagged`);
           }
         }
       }
@@ -325,6 +332,17 @@ const MinesApp = (function() {
       } else {
         reveal(x, y);
       }
+    });
+
+    // Keyboard flagging: right-click was the only way to flag, so a
+    // keyboard-only player could reveal squares but never flag one.
+    // F toggles a flag on the focused square.
+    boardEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'f' && e.key !== 'F') return;
+      const t = e.target.closest('.mine-cell');
+      if (!t) return;
+      e.preventDefault();
+      toggleFlag(parseInt(t.getAttribute('data-x'), 10), parseInt(t.getAttribute('data-y'), 10));
     });
 
     boardEl.addEventListener('contextmenu', (e) => {
