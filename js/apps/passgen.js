@@ -137,11 +137,13 @@ const PassgenApp = (function() {
 
     function copyText(text) {
       if (!text) return;
-      const done = () => {
-        if (window.Notify) Notify.show('copied to clipboard');
+      const done = (ok) => {
+        if (window.Notify) {
+          Notify.show(ok ? 'copied to clipboard' : 'copy failed — select and copy manually', ok ? 'info' : 'error');
+        }
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        navigator.clipboard.writeText(text).then(() => done(true)).catch(() => fallbackCopy(text, done));
       } else {
         fallbackCopy(text, done);
       }
@@ -154,11 +156,15 @@ const PassgenApp = (function() {
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
+      let ok = false;
       try {
-        document.execCommand('copy');
-        done();
+        // execCommand reports refusal by returning false, not by
+        // throwing — ignoring the return value claimed "copied" for
+        // copies that never happened.
+        ok = document.execCommand('copy');
       } catch (e) {}
       ta.remove();
+      done(ok);
     }
 
     lenSlider.addEventListener('input', () => {
