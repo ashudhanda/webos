@@ -48,6 +48,29 @@ const CalendarApp = (function() {
     if (!events || typeof events !== 'object' || Array.isArray(events)) {
       events = {};
     }
+    // Entries inside can be just as malformed as the top level: a
+    // non-array bucket crashed renderEvents' .sort, a null entry
+    // crashed on .time, and two events sharing an id were deleted
+    // together. Keep only well-formed events under real date keys,
+    // with unique ids.
+    {
+      const seenIds = new Set();
+      let fixSeq = 0;
+      for (const k of Object.keys(events)) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(events[k])) {
+          delete events[k];
+          continue;
+        }
+        events[k] = events[k].filter((ev) => ev && typeof ev === 'object' &&
+          typeof ev.title === 'string' && ev.title.trim());
+        events[k].forEach((ev) => {
+          if (typeof ev.time !== 'string') ev.time = '';
+          if (!ev.id || seenIds.has(ev.id)) ev.id = 'ev-fix-' + (fixSeq++);
+          seenIds.add(ev.id);
+        });
+        if (!events[k].length) delete events[k];
+      }
+    }
     // Monotonic suffix so two events added in the same millisecond still
     // get distinct ids — Date.now() alone collided, and the delete filter
     // (e.id !== ev.id) then removed both events at once.
