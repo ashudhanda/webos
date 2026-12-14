@@ -108,9 +108,14 @@ const SnakeApp = (function() {
       dir = pendingDir;
       const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
 
-      // wall or self collision ends the run
+      // Wall or self collision ends the run. The tail cell is excluded
+      // when not eating: it vacates on this same tick, so chasing your
+      // own tail into that cell is legal, not suicide. (Food never sits
+      // on the body, so an eating move can never target the tail.)
+      const eating = head.x === food.x && head.y === food.y;
+      const body = eating ? snake : snake.slice(0, -1);
       if (head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS ||
-          snake.some(s => s.x === head.x && s.y === head.y)) {
+          body.some(s => s.x === head.x && s.y === head.y)) {
         gameOver();
         return;
       }
