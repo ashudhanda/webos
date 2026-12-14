@@ -69,6 +69,20 @@ const NotesApp = (function() {
     if (!host) return;
     host.appendChild(el);
 
+    // A note saved on a bigger screen (or with a hand-edited position)
+    // can restore completely off-screen, grip included, with no way to
+    // drag it back. Clamp into the same bounds the drag handler uses
+    // and persist the corrected spot.
+    const clampedX = Math.max(0, Math.min(note.x, window.innerWidth - el.offsetWidth));
+    const clampedY = Math.max(32, Math.min(note.y, window.innerHeight - el.offsetHeight - 48));
+    if (clampedX !== note.x || clampedY !== note.y) {
+      note.x = clampedX;
+      note.y = clampedY;
+      el.style.left = note.x + 'px';
+      el.style.top = note.y + 'px';
+      save();
+    }
+
     const grip = el.querySelector('.note-grip');
     const del = el.querySelector('.note-del');
     const text = el.querySelector('.note-text');
