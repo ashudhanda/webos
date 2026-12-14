@@ -198,9 +198,14 @@ const WeatherApp = (function() {
     // restore last city
     try {
       const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-      // both coordinates are needed to build the forecast URL — a saved
-      // value with only latitude used to fetch ...longitude=undefined
-      if (saved && saved.latitude != null && saved.longitude != null) {
+      // Both coordinates are needed to build the forecast URL, and they
+      // must be real in-range numbers: a corrupt/hand-edited value with
+      // a string latitude was interpolated straight into the query
+      // string, and a non-string name rendered as "123"/"undefined".
+      const validPlace = saved && typeof saved.name === 'string' && saved.name &&
+        Number.isFinite(saved.latitude) && saved.latitude >= -90 && saved.latitude <= 90 &&
+        Number.isFinite(saved.longitude) && saved.longitude >= -180 && saved.longitude <= 180;
+      if (validPlace) {
         searchEl.value = saved.name || '';
         loadWeather(saved);
       }
