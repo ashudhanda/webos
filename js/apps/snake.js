@@ -255,7 +255,16 @@ const SnakeApp = (function() {
       if (k === 'p') {
         togglePause();
       } else if (k === 'enter' || k === ' ') {
-        if (!running) start();
+        // preventDefault stops space from also activating a focused
+        // button (pause/restart) and scrolling the page; while paused
+        // the game is still "running", so enter/space must resume it
+        // instead of falling through and doing nothing
+        e.preventDefault();
+        if (paused) {
+          togglePause();
+        } else if (!running) {
+          start();
+        }
       }
     }
 
