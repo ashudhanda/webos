@@ -73,6 +73,12 @@ hit enter) and you're in. no password.
 clone the repo, open index.html with live server. that's it. plain html,
 css and js — no npm, no bundler, nothing to install.
 
+one catch: the Camera and Sound Recorder apps use `getUserMedia`, which
+browsers only allow in a secure context (https or localhost). opening
+index.html straight from disk (`file://`) boots fine, but those two apps
+will report the camera/mic as unavailable — use live server (or any
+local http server) if you want them to work.
+
 ## project structure
 
 - index.html — boot screen, login/lock screens, desktop shell markup
