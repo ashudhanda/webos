@@ -90,8 +90,8 @@ const PassgenApp = (function() {
         if (rand[i] < limit) pw += chars[rand[i] % chars.length];
       }
       // Extremely unlikely fallback if rejection ate too much: keep
-        // rejection-sampling (never a bare % on the byte) so the fallback
-        // path stays bias-free like the main loop above.
+      // rejection-sampling (never a bare % on the byte) so the fallback
+      // path stays bias-free like the main loop above.
       const byteLimit = Math.floor(256 / chars.length) * chars.length;
       while (pw.length < len) {
         const b = new Uint8Array(8);
