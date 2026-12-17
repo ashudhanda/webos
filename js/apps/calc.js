@@ -126,6 +126,10 @@ const CalcApp = (function() {
           resetOnNext = false;
         } else if (currentInput.length > 1) {
           currentInput = currentInput.slice(0, -1);
+          // "-5" backspaced to "-" is not a number: the display showed a
+          // bare minus and a following "." built "-.", which the
+          // evaluator rejects. Collapse a lone sign back to 0.
+          if (currentInput === '-') currentInput = '0';
         } else {
           currentInput = '0';
         }
