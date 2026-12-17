@@ -198,13 +198,13 @@ const WM = (function() {
           <span class="win-title"></span>
         </div>
         <div class="win-controls">
-          <button class="win-btn minimize" title="Minimize">
+          <button class="win-btn minimize" title="Minimize" aria-label="Minimize window">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           </button>
-          <button class="win-btn maximize" title="Maximize">
+          <button class="win-btn maximize" title="Maximize" aria-label="Maximize window">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"></rect></svg>
           </button>
-          <button class="win-btn close" title="Close">
+          <button class="win-btn close" title="Close" aria-label="Close window">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
