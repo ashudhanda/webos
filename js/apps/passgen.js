@@ -29,7 +29,7 @@ const PassgenApp = (function() {
     container.innerHTML = `
       <div class="passgen-app">
         <div class="passgen-out-wrap">
-          <div class="passgen-out" title="generated password">press generate</div>
+          <div class="passgen-out" title="generated password" aria-live="polite">press generate</div>
           <button class="passgen-copy" title="copy to clipboard" aria-label="copy to clipboard">copy</button>
         </div>
         <div class="passgen-strength">
