@@ -162,7 +162,13 @@ const WM = (function() {
       }
     }
 
-    const wsIndex = typeof config.ws === 'number' ? config.ws : currentWorkspace;
+    // clamp to a real workspace: getWorkspaceContainer falls back to
+    // ws-0 for an out-of-range index, but winObj.workspace kept the raw
+    // value, so focus/minimize filtering and workspace jumps then
+    // disagreed with where the window actually rendered
+    const wsIndex = Number.isInteger(config.ws) && config.ws >= 0 && config.ws < TOTAL_WORKSPACES
+      ? config.ws
+      : currentWorkspace;
     const parentContainer = getWorkspaceContainer(wsIndex);
 
     const winEl = document.createElement('div');
