@@ -295,7 +295,15 @@ const FS = (function() {
     // the editor/terminal defaults — renaming either crashed or broke
     // the OS, so both are refused like rm/rmdir already refuse them
     if (!item.parent || item.path === HOME_PATH) throw new Error('cannot rename system path');
-    if (!newName || newName.includes('/')) throw new Error('invalid name');
+    // '.' and '..' are path segments, not names: resolve() strips them,
+    // so a node renamed to either could never be reached by path again
+    // (it showed in ls but read/write resolved elsewhere). A
+    // whitespace-only name is just as unreachable after path trimming.
+    if (!newName || newName.includes('/') || newName === '.' || newName === '..' || newName.trim() === '') {
+      throw new Error('invalid name');
+    }
+    // renaming to the current name is a no-op, not a collision with itself
+    if (newName === item.name) return true;
     if (item.parent.children[newName]) throw new Error('destination already exists');
 
     item.parent.children[newName] = item.node;
