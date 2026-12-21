@@ -218,7 +218,10 @@ const FS = (function() {
       throw new Error('parent directory does not exist');
     }
 
-    if (isReservedName(fileName)) throw new Error('invalid name');
+    // A name padded with spaces (' notes.txt') is stored verbatim but
+    // resolve() trims the whole path string, so the natural spelling
+    // could never reach it again — reject padded names like rename does.
+    if (isReservedName(fileName) || fileName !== fileName.trim()) throw new Error('invalid name');
 
     // refuse to clobber a directory: echo hi > Documents used to silently
     // replace the whole directory (and everything inside it) with a file
@@ -251,7 +254,7 @@ const FS = (function() {
       throw new Error('parent directory does not exist');
     }
 
-    if (isReservedName(dirName)) throw new Error('invalid name');
+    if (isReservedName(dirName) || dirName !== dirName.trim()) throw new Error('invalid name');
 
     if (parentItem.node.children[dirName]) {
       throw new Error('file or directory already exists');
@@ -312,7 +315,7 @@ const FS = (function() {
     // so a node renamed to either could never be reached by path again
     // (it showed in ls but read/write resolved elsewhere). A
     // whitespace-only name is just as unreachable after path trimming.
-    if (!newName || newName.includes('/') || newName === '.' || newName === '..' || newName.trim() === '' || isReservedName(newName)) {
+    if (!newName || newName.includes('/') || newName === '.' || newName === '..' || newName.trim() === '' || newName !== newName.trim() || isReservedName(newName)) {
       throw new Error('invalid name');
     }
     // renaming to the current name is a no-op, not a collision with itself
