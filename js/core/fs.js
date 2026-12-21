@@ -97,6 +97,15 @@ const FS = (function() {
     }
   }
 
+  // isReservedName: '__proto__' cannot be a node name. Children live in
+  // a plain object, and assigning children['__proto__'] sets the
+  // object's prototype instead of creating an entry — the node would
+  // be invisible to ls and dropped by JSON.stringify on save, so a
+  // file or dir with that name silently vanished on refresh.
+  function isReservedName(name) {
+    return name === '__proto__';
+  }
+
   // normalize and resolve relative/absolute paths
   function resolve(pathStr, cwd = HOME_PATH) {
     if (!pathStr || pathStr.trim() === '') return cwd;
@@ -209,6 +218,8 @@ const FS = (function() {
       throw new Error('parent directory does not exist');
     }
 
+    if (isReservedName(fileName)) throw new Error('invalid name');
+
     // refuse to clobber a directory: echo hi > Documents used to silently
     // replace the whole directory (and everything inside it) with a file
     if (parentItem.node.children[fileName] && parentItem.node.children[fileName].type === 'dir') {
@@ -239,6 +250,8 @@ const FS = (function() {
     if (!parentItem || parentItem.node.type !== 'dir') {
       throw new Error('parent directory does not exist');
     }
+
+    if (isReservedName(dirName)) throw new Error('invalid name');
 
     if (parentItem.node.children[dirName]) {
       throw new Error('file or directory already exists');
@@ -299,7 +312,7 @@ const FS = (function() {
     // so a node renamed to either could never be reached by path again
     // (it showed in ls but read/write resolved elsewhere). A
     // whitespace-only name is just as unreachable after path trimming.
-    if (!newName || newName.includes('/') || newName === '.' || newName === '..' || newName.trim() === '') {
+    if (!newName || newName.includes('/') || newName === '.' || newName === '..' || newName.trim() === '' || isReservedName(newName)) {
       throw new Error('invalid name');
     }
     // renaming to the current name is a no-op, not a collision with itself
