@@ -60,17 +60,30 @@ const PassgenApp = (function() {
     const historyEl = container.querySelector('.passgen-history');
     const history = [];
 
-    function pool() {
-      let p = '';
-      if (container.querySelector('.pg-lower').checked) p += SETS.lower;
-      if (container.querySelector('.pg-upper').checked) p += SETS.upper;
-      if (container.querySelector('.pg-digits').checked) p += SETS.digits;
-      if (container.querySelector('.pg-symbols').checked) p += SETS.symbols;
-      return p;
+    function selectedSets() {
+      const sets = [];
+      if (container.querySelector('.pg-lower').checked) sets.push(SETS.lower);
+      if (container.querySelector('.pg-upper').checked) sets.push(SETS.upper);
+      if (container.querySelector('.pg-digits').checked) sets.push(SETS.digits);
+      if (container.querySelector('.pg-symbols').checked) sets.push(SETS.symbols);
+      return sets;
+    }
+
+    // randBelow: uniform integer in [0, n) by rejection sampling — a
+    // bare % on a random word would bias toward the low residues
+    // whenever n does not divide 2^32 evenly.
+    function randBelow(n) {
+      const limit = Math.floor(4294967296 / n) * n;
+      const buf = new Uint32Array(1);
+      do {
+        crypto.getRandomValues(buf);
+      } while (buf[0] >= limit);
+      return buf[0] % n;
     }
 
     function generate() {
-      const chars = pool();
+      const sets = selectedSets();
+      const chars = sets.join('');
       const len = parseInt(lenSlider.value, 10);
       if (!chars.length) {
         outEl.textContent = 'pick at least one set';
@@ -79,27 +92,22 @@ const PassgenApp = (function() {
         fillEl.style.width = '0%';
         return '';
       }
-      // rejection sampling: avoid modulo bias. len * 2 draws give enough
-      // headroom that rejection almost never exhausts the buffer before
-      // reaching the requested length (see the fallback below)
-      const rand = new Uint32Array(len * 2);
-      crypto.getRandomValues(rand);
-      const limit = Math.floor(4294967296 / chars.length) * chars.length;
-      let pw = '';
-      for (let i = 0; i < rand.length && pw.length < len; i++) {
-        if (rand[i] < limit) pw += chars[rand[i] % chars.length];
+      // Guarantee at least one character from every selected set: pure
+      // pool sampling could return a password with no digit or symbol
+      // even when those boxes were ticked (and many sites reject it).
+      // Seed one pick per set, fill the rest from the whole pool, then
+      // shuffle so the guaranteed picks are not stuck at the front.
+      const picked = sets.map((set) => set[randBelow(set.length)]);
+      while (picked.length < len) {
+        picked.push(chars[randBelow(chars.length)]);
       }
-      // Extremely unlikely fallback if rejection ate too much: keep
-      // rejection-sampling (never a bare % on the byte) so the fallback
-      // path stays bias-free like the main loop above.
-      const byteLimit = Math.floor(256 / chars.length) * chars.length;
-      while (pw.length < len) {
-        const b = new Uint8Array(8);
-        crypto.getRandomValues(b);
-        for (let j = 0; j < b.length && pw.length < len; j++) {
-          if (b[j] < byteLimit) pw += chars[b[j] % chars.length];
-        }
+      for (let i = picked.length - 1; i > 0; i--) {
+        const j = randBelow(i + 1);
+        const tmp = picked[i];
+        picked[i] = picked[j];
+        picked[j] = tmp;
       }
+      const pw = picked.join('');
 
       outEl.textContent = pw;
 
