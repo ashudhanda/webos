@@ -23,6 +23,15 @@ const NotesApp = (function() {
           notes = parsed.filter((n) => n && typeof n.id === 'string' &&
             typeof n.text === 'string' &&
             Number.isFinite(n.x) && Number.isFinite(n.y));
+          // Two notes sharing an id (an old build's same-millisecond
+          // collision, or a hand-edited value) break twice: duplicate
+          // DOM ids, and the delete filter removes both notes at once.
+          // Reassign duplicates a fresh id, like the calendar app does.
+          const seenIds = new Set();
+          notes.forEach((n) => {
+            if (seenIds.has(n.id)) n.id = 'note-fix-' + (uidSeq++);
+            seenIds.add(n.id);
+          });
         }
       }
     } catch (err) {
