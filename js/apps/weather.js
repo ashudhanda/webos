@@ -167,7 +167,14 @@ const WeatherApp = (function() {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const d = await res.json();
         if (myReq !== reqSeq) return;
-        const list = d.results || [];
+        // Keep only usable places: an entry missing its name rendered
+        // as "undefined", and one missing coordinates built a forecast
+        // URL with latitude=undefined. The API is well-behaved today,
+        // but the render below trusts these fields completely.
+        const list = (Array.isArray(d.results) ? d.results : []).filter((p) =>
+          p && typeof p.name === 'string' && p.name &&
+          Number.isFinite(p.latitude) && p.latitude >= -90 && p.latitude <= 90 &&
+          Number.isFinite(p.longitude) && p.longitude >= -180 && p.longitude <= 180);
         if (list.length === 0) {
           resultsEl.innerHTML = '<div class="weather-results-loading">No cities found.</div>';
           return;
