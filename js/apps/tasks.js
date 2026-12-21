@@ -34,9 +34,13 @@ const TasksApp = (function() {
     tasks = tasks.filter(t => t && typeof t.text === 'string');
     // Entries saved before ids existed have id === undefined, and the
     // delete handler filters by id — deleting one such task removed every
-    // id-less task at once. Give each one a unique id on load.
+    // id-less task at once. Give each one a unique id on load. The same
+    // applies to duplicated ids (a same-millisecond collision in an old
+    // build): reassign any id already seen so delete stays single-task.
+    const seenIds = new Set();
     tasks.forEach((t) => {
-      if (!t.id) t.id = 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      if (!t.id || seenIds.has(t.id)) t.id = 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      seenIds.add(t.id);
     });
     let filter = 'all';
 
