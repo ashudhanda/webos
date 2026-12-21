@@ -19,7 +19,12 @@ const Sound = (function() {
       }
     }
     if (actx.state === 'suspended') {
-      actx.resume();
+      // resume() returns a promise that rejects when the browser still
+      // blocks audio (no user gesture yet) — unhandled, that surfaced
+      // as a console error on every boot sound. Silence is fine here:
+      // the next tone after a real gesture resumes successfully.
+      const p = actx.resume();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
     }
     return actx;
   }
@@ -54,6 +59,14 @@ const Sound = (function() {
 
     osc.connect(gain);
     gain.connect(a.destination);
+
+    // Disconnect both nodes once the blip ends: stopped oscillators
+    // are garbage-collected eventually, but leaving every UI sound
+    // wired into the graph until then keeps the whole chain alive.
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+    };
 
     osc.start();
     osc.stop(a.currentTime + dur);
