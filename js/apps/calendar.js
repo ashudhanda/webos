@@ -162,7 +162,15 @@ const CalendarApp = (function() {
           if (key === todayKey) b.classList.add('today');
         }
         if (key === selected) b.classList.add('selected');
-        if (events[key] && events[key].length) {
+        // A bare day number ("14") tells a screen reader nothing about
+        // which month it belongs to or whether it holds events — the
+        // dot is purely visual. Label the full date and event count,
+        // and mark today/selected the same way the classes do.
+        const evCount = (events[key] || []).length;
+        b.setAttribute('aria-label', pretty(key) + (evCount ? ', ' + evCount + (evCount === 1 ? ' event' : ' events') : ''));
+        if (key === todayKey) b.setAttribute('aria-current', 'date');
+        b.setAttribute('aria-pressed', key === selected ? 'true' : 'false');
+        if (evCount) {
           const dot = document.createElement('i');
           dot.className = 'cal-app-dot';
           b.appendChild(dot);
