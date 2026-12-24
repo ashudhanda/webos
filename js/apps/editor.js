@@ -126,9 +126,11 @@ const EditorApp = (function() {
     textarea.addEventListener('click', updateCursorInfo);
     textarea.addEventListener('keyup', updateCursorInfo);
 
-    // tab key inserts 2 spaces instead of unfocusing
+    // tab key inserts 2 spaces instead of unfocusing; shift+tab is
+    // left alone so keyboard users can still tab back out of the
+    // editor instead of being trapped in it
     textarea.addEventListener('keydown', (e) => {
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab' && !e.shiftKey) {
         e.preventDefault();
         const start = textarea.selectionStart;
         const end = textarea.selectionEnd;
