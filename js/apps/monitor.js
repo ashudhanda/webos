@@ -28,6 +28,7 @@ const MonitorApp = (function() {
       { pid: 310, name: 'theme-engine', cpu: 0.1, mem: '6 MB' },
       { pid: 340, name: 'sandbox', cpu: 2.5, mem: '45 MB' }
     ];
+    processes.forEach(p => { p.base = p.cpu; });
 
     container.innerHTML = `
       <div class="monitor-app">
@@ -117,10 +118,13 @@ const MonitorApp = (function() {
       heapText.textContent = heapMB ? heapMB.toFixed(1) + ' MB' : 'n/a';
       heapBar.style.width = heapMB ? Math.min(100, (heapMB / 512) * 100) + '%' : '0%';
 
-      // moonOS process table keeps its gentle simulated activity
+      // moonOS process table keeps its gentle simulated activity.
+      // The walk is mean-reverting and capped: a plain random walk
+      // floored at 0.1 drifted upward without bound, so leaving the
+      // monitor open long enough showed processes at hundreds of %.
       processes.forEach(p => {
         const delta = (Math.random() * 0.8) - 0.4;
-        p.cpu = Math.max(0.1, p.cpu + delta);
+        p.cpu = Math.max(0.1, Math.min(15, p.cpu + delta + (p.base - p.cpu) * 0.05));
       });
 
       renderProcesses();
