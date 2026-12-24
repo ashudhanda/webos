@@ -101,6 +101,15 @@ const RecorderApp = (function() {
       msgEl.textContent = '';
       try {
         const s = await ensureStream();
+        // The window can close while the permission prompt is up:
+        // cleanup already ran (stream was still null then), so starting
+        // now would record from a detached window with the mic held
+        // open and no way to stop it. Release the tracks instead.
+        if (closed) {
+          s.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+          if (stream === s) stream = null;
+          return;
+        }
         chunks = [];
         const mime = pickMime();
         recorder = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s);
