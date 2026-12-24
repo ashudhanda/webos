@@ -134,7 +134,10 @@ const CalendarApp = (function() {
       let offset = (first.getDay() + 6) % 7;
       const daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
       const daysInPrev = new Date(viewY, viewM, 0).getDate();
-      const todayKey = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      // Fresh date, not the open-time `now`: a calendar left open
+      // across midnight kept highlighting yesterday as today.
+      const fresh = new Date();
+      const todayKey = dateKey(fresh.getFullYear(), fresh.getMonth(), fresh.getDate());
 
       const frag = document.createDocumentFragment();
       for (let i = 0; i < 42; i++) {
@@ -252,9 +255,10 @@ const CalendarApp = (function() {
       render();
     });
     container.querySelector('.cal-app-today').addEventListener('click', () => {
-      viewY = now.getFullYear();
-      viewM = now.getMonth();
-      selected = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      const fresh = new Date();
+      viewY = fresh.getFullYear();
+      viewM = fresh.getMonth();
+      selected = dateKey(fresh.getFullYear(), fresh.getMonth(), fresh.getDate());
       render();
     });
 
