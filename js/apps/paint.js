@@ -99,6 +99,10 @@ const PaintApp = (function() {
     }
 
     canvas.addEventListener('pointerdown', (e) => {
+      // Only the primary button/finger draws: a right-click used to
+      // start a stroke (and push an undo entry) under the context
+      // menu, and a second touch hijacked the stroke mid-draw.
+      if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
       const p = pos(e);
