@@ -321,7 +321,10 @@ const ClockApp = (function() {
 
     [tmMin, tmSec].forEach((inp) => {
       inp.addEventListener('change', () => {
-        if (!tmRunning && tmLeft === tmTotal) {
+        // Also accept edits after a finished countdown (tmLeft 0):
+        // the display used to stay on 00:00 until Start was pressed,
+        // even though the new time was already typed in.
+        if (!tmRunning && (tmLeft === tmTotal || tmLeft === 0)) {
           const { m, s } = readTimerInputs();
           tmTotal = (m * 60 + s) * 1000;
           tmLeft = tmTotal;
