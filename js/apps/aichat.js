@@ -64,6 +64,9 @@ const AIChatApp = (function() {
 
     let history = loadHistory();
     let busy = false;
+    // Bumped on clear: a reply still in flight for the old conversation
+    // must not land in (or be saved into) the cleared one.
+    let generation = 0;
 
     function addMsg(role, text) {
       const div = document.createElement('div');
@@ -112,6 +115,7 @@ const AIChatApp = (function() {
     async function send() {
       const q = inputEl.value.trim();
       if (!q || busy) return;
+      const myGen = generation;
       busy = true;
       // disable the input + send while the reply is pending: Enter was
       // silently ignored during busy, with nothing on screen saying why
@@ -125,12 +129,19 @@ const AIChatApp = (function() {
       thinking.innerHTML = '<span></span><span></span><span></span>';
       try {
         const answer = await askAI(q);
-        thinking.classList.remove('typing');
-        thinking.textContent = answer;
-        pushHistory('ai', answer);
+        // Cleared while waiting: the thinking bubble is detached and
+        // the question is gone from history, so saving the answer
+        // would resurrect half a conversation on next open.
+        if (myGen === generation) {
+          thinking.classList.remove('typing');
+          thinking.textContent = answer;
+          pushHistory('ai', answer);
+        }
       } catch (e) {
-        thinking.classList.remove('typing');
-        thinking.textContent = 'Hmm, I could not reach the AI right now. Check your internet and try again.';
+        if (myGen === generation) {
+          thinking.classList.remove('typing');
+          thinking.textContent = 'Hmm, I could not reach the AI right now. Check your internet and try again.';
+        }
       }
       logEl.scrollTop = logEl.scrollHeight;
       busy = false;
@@ -144,6 +155,7 @@ const AIChatApp = (function() {
       if (e.key === 'Enter') send();
     });
     clearBtn.addEventListener('click', () => {
+      generation++;
       history = [];
       saveHistory(history);
       logEl.innerHTML = '';
