@@ -59,6 +59,7 @@ const RecorderApp = (function() {
     let timerId = null;
     let startTs = 0;
     let recCount = 0;
+    const liveUrls = new Set(); // object URLs still backing list items
     let closed = false; // set by cleanup: onStopped must not touch detached DOM
 
     function setStatus(t, recording) {
@@ -162,6 +163,7 @@ const RecorderApp = (function() {
       if (empty) empty.remove();
 
       const url = URL.createObjectURL(blob);
+      liveUrls.add(url);
       const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
 
       const item = document.createElement('div');
@@ -185,7 +187,9 @@ const RecorderApp = (function() {
       del.className = 'rec-del';
       del.textContent = 'Delete';
       del.addEventListener('click', () => {
+        try { audio.pause(); } catch (e) {}
         URL.revokeObjectURL(url);
+        liveUrls.delete(url);
         item.remove();
         if (!listEl.querySelector('.rec-item')) {
           listEl.innerHTML = '<div class="rec-empty">No recordings yet.</div>';
@@ -205,6 +209,12 @@ const RecorderApp = (function() {
 
     return function cleanup() {
       closed = true;
+      // A recording left playing kept sounding after the window closed,
+      // and its object URL (plus every other item's) leaked for the
+      // life of the page. Pause playback and revoke them all.
+      listEl.querySelectorAll('audio').forEach(a => { try { a.pause(); } catch (e) {} });
+      liveUrls.forEach(u => URL.revokeObjectURL(u));
+      liveUrls.clear();
       try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
       clearInterval(timerId);
       if (stream) {
