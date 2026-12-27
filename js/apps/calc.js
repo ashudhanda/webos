@@ -124,6 +124,11 @@ const CalcApp = (function() {
         if (currentInput === 'error' || resetOnNext) {
           currentInput = '0';
           resetOnNext = false;
+        } else if (/[eE]/.test(currentInput)) {
+          // Exponent results ("1e-8") can't be edited digit by digit:
+          // slicing left "1e-", which the evaluator then rejected as
+          // 'error' on the next operator. Clear it like an error value.
+          currentInput = '0';
         } else if (currentInput.length > 1) {
           currentInput = currentInput.slice(0, -1);
           // "-5" backspaced to "-" is not a number: the display showed a
