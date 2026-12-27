@@ -10,6 +10,7 @@ const Matrix = (function() {
   let drops = [];
   let fontSize = 16;
   let interval = null;
+  let armTimer = null;
   let running = false;
   let rainColor = '#9db8ff';
 
@@ -41,7 +42,12 @@ const Matrix = (function() {
 
     interval = setInterval(draw, 66);
 
-    setTimeout(() => {
+    armTimer = setTimeout(() => {
+      armTimer = null;
+      // stop() may have run inside the 300ms window: arming the dismiss
+      // listeners anyway left them swallowing the next click / Enter /
+      // Escape on the desktop behind a rain that was already gone.
+      if (!running) return;
       window.addEventListener('keydown', onKey, true);
       window.addEventListener('pointerdown', onClick, true);
     }, 300);
@@ -70,6 +76,7 @@ const Matrix = (function() {
     if (!running) return;
     running = false;
     clearInterval(interval);
+    if (armTimer) { clearTimeout(armTimer); armTimer = null; }
     window.removeEventListener('keydown', onKey, true);
     window.removeEventListener('pointerdown', onClick, true);
     if (canvas && canvas.parentNode) {
