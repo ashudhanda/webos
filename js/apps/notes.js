@@ -115,6 +115,7 @@ const NotesApp = (function() {
     });
 
     let dragging = false;
+    let dragPointerId = null;
     let startX = 0;
     let startY = 0;
     let origX = 0;
@@ -125,7 +126,12 @@ const NotesApp = (function() {
       // don't hijack the pointer — setPointerCapture would retarget the click
       // to the grip and the button's click handler would never fire.
       if (e.target.closest('.note-del')) return;
+      // Right/middle press (or a second finger) must not start a drag:
+      // the context menu opened over a note that then followed the
+      // pointer, and a second touch hijacked the first one's drag.
+      if (e.button !== 0 || !e.isPrimary) return;
       dragging = true;
+      dragPointerId = e.pointerId;
       grip.setPointerCapture(e.pointerId);
       startX = e.clientX;
       startY = e.clientY;
@@ -135,7 +141,7 @@ const NotesApp = (function() {
     });
 
     grip.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
+      if (!dragging || e.pointerId !== dragPointerId) return;
       let nx = origX + (e.clientX - startX);
       let ny = origY + (e.clientY - startY);
       // Clamp the note inside the usable desktop: 32px of top clearance
@@ -147,9 +153,10 @@ const NotesApp = (function() {
       el.style.top = ny + 'px';
     });
 
-    function stopDrag() {
-      if (!dragging) return;
+    function stopDrag(e) {
+      if (!dragging || (e && e.pointerId !== dragPointerId)) return;
       dragging = false;
+      dragPointerId = null;
       note.x = parseInt(el.style.left, 10) || 0;
       note.y = parseInt(el.style.top, 10) || 0;
       save();
