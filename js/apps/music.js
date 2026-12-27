@@ -259,6 +259,16 @@ const MusicApp = (function() {
       }
     }
 
+    // Alt-tabbing away while a key is held means its keyup never arrives
+    // here, so the note rang on until the window closed. Release every
+    // keyboard-held note when the browser window loses focus (demo and
+    // pointer notes are untouched).
+    function releaseHeld() {
+      held.forEach((midi) => noteOff(midi));
+      held.clear();
+    }
+    window.addEventListener('blur', releaseHeld);
+
     waveSel.addEventListener('change', () => appEl.focus());
     volSlider.addEventListener('input', () => {
       if (master) master.gain.value = volSlider.value / 100 * 0.5;
@@ -278,6 +288,7 @@ const MusicApp = (function() {
       [...live.keys()].forEach(noteOff);
       appEl.removeEventListener('keydown', onKeyDown);
       appEl.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', releaseHeld);
       if (audio) {
         try {
           const c = audio.close();
