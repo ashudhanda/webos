@@ -234,6 +234,10 @@ const MusicApp = (function() {
     const held = new Map();
     function onKeyDown(e) {
       if (e.repeat) return;
+      // Leave browser/OS shortcuts alone: Ctrl/Cmd/Alt combos that happen
+      // to land on a mapped key (Ctrl+Z, Cmd+E...) played a note and
+      // preventDefault() swallowed the shortcut.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.toLowerCase();
       if (k === ' ' || k === 'enter') {
         // let buttons handle their own activation
