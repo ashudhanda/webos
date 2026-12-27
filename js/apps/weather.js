@@ -86,11 +86,12 @@ const WeatherApp = (function() {
     // shifts the day back in timezones behind UTC (e.g. US), so parse
     // at noon local time to keep the weekday correct everywhere.
     function fmtDay(iso) {
-      try {
-        return new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' });
-      } catch (e) {
-        return iso;
-      }
+      // An unparseable date does not throw: it stringifies as
+      // "Invalid Date" in the forecast row. Show a dash instead —
+      // and never echo the raw value, which lands in innerHTML below.
+      const d = new Date(iso + 'T12:00:00');
+      if (isNaN(d.getTime())) return '—';
+      return d.toLocaleDateString('en-US', { weekday: 'short' });
     }
 
     async function loadWeather(place) {
