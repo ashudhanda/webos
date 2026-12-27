@@ -108,7 +108,10 @@ const CameraApp = (function() {
     }
 
     captureBtn.addEventListener('click', () => {
-      if (!stream) return;
+      // The button enables as soon as the stream arrives, but the first
+      // frame can lag behind it: capturing then saved a blank photo at
+      // the 640x480 fallback size. Wait for a real frame.
+      if (!stream || video.readyState < 2 || !video.videoWidth) return;
       const vw = video.videoWidth || 640;
       const vh = video.videoHeight || 480;
       const c = document.createElement('canvas');
@@ -142,7 +145,8 @@ const CameraApp = (function() {
 
     // expose capture to voice assistant / external callers
     activeCapture = () => { captureBtn.click(); };
-    activeReady = () => !!stream && !captureBtn.disabled;
+    activeReady = () => !!stream && !captureBtn.disabled &&
+      video.readyState >= 2 && video.videoWidth > 0;
 
     return function cleanup() {
       closed = true;
