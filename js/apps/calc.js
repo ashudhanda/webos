@@ -75,7 +75,10 @@ const CalcApp = (function() {
         if (currentInput === '0' || currentInput === 'error' || resetOnNext) {
           currentInput = key;
           resetOnNext = false;
-        } else {
+        } else if (currentInput.replace(/[^0-9]/g, '').length < 16) {
+          // Cap typed entry at 16 digits: past that the display overflows
+          // its box and JS numbers cannot represent the extra digits
+          // exactly anyway, so they only pretended to be precision.
           currentInput += key;
         }
       } else if (key === '.') {
