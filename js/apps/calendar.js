@@ -57,7 +57,14 @@ const CalendarApp = (function() {
       const seenIds = new Set();
       let fixSeq = 0;
       for (const k of Object.keys(events)) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(events[k])) {
+        // The shape alone is not a date: "2026-02-31" and "2026-13-01"
+        // match the pattern but no calendar cell ever carries that key,
+        // so their events sat in storage unreachable forever.
+        const parts = k.split('-').map(Number);
+        const realDate = /^\d{4}-\d{2}-\d{2}$/.test(k) &&
+          parts[1] >= 1 && parts[1] <= 12 &&
+          parts[2] >= 1 && parts[2] <= new Date(parts[0], parts[1], 0).getDate();
+        if (!realDate || !Array.isArray(events[k])) {
           delete events[k];
           continue;
         }
