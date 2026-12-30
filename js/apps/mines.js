@@ -71,6 +71,7 @@ const MinesApp = (function() {
     let over;
     let timer;
     let seconds;
+    let startedAt = 0;
     let currentDiff = 'beginner';
 
     function newGame(diffKey) {
@@ -162,11 +163,15 @@ const MinesApp = (function() {
 
     function startTimer() {
       stopTimer();
+      startedAt = Date.now();
+      // Derive seconds from the clock, don't count ticks: a background
+      // tab throttles setInterval to once a minute, so tick-counting
+      // froze the game timer while the game itself kept going.
       timer = setInterval(() => {
-        seconds++;
+        seconds = Math.min(999, Math.floor((Date.now() - startedAt) / 1000));
         timeEl.textContent = String(seconds);
         if (seconds >= 999) stopTimer();
-      }, 1000);
+      }, 250);
     }
 
     function stopTimer() {
@@ -306,6 +311,7 @@ const MinesApp = (function() {
       if (over) return;
       if (revealedCount === cols * rows - mineCount) {
         over = true;
+        if (startedAt) seconds = Math.min(999, Math.floor((Date.now() - startedAt) / 1000));
         stopTimer();
         // auto-flag remaining mines
         for (let y = 0; y < rows; y++) {
