@@ -99,6 +99,20 @@ const CameraApp = (function() {
         video.srcObject = stream;
         msgEl.style.display = 'none';
         captureBtn.disabled = false;
+        // If the camera is unplugged or permission is revoked mid-session
+        // the track ends but the last frame stays on screen: capture kept
+        // saving that stale frame and looked like it still worked. Say so
+        // and disable capture instead.
+        s.getVideoTracks().forEach((t) => {
+          t.addEventListener('ended', () => {
+            if (closed || stream !== s) return;
+            stream = null;
+            video.srcObject = null;
+            captureBtn.disabled = true;
+            msgEl.textContent = 'Camera disconnected. Reopen the app to try again.';
+            msgEl.style.display = '';
+          });
+        });
       } catch (e) {
         if (closed) return;
         msgEl.textContent = e && e.name === 'NotAllowedError'
