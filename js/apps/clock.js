@@ -38,7 +38,9 @@ const ClockApp = (function() {
     try {
       return new Intl.DateTimeFormat('en-GB', {
         hour: '2-digit', minute: '2-digit', second: '2-digit',
-        hour12: false, timeZone: tz
+        // hourCycle h23, not hour12:false: the latter resolves to the
+        // h24 cycle in some engines, which renders midnight as 24:xx.
+        hourCycle: 'h23', timeZone: tz
       }).format(d);
     } catch (e) {
       return '--:--:--';
