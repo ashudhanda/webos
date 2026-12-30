@@ -171,8 +171,13 @@ const CalcApp = (function() {
         // covers both the 1/0 and the 0/0 cases.
         if (!isFinite(result)) {
           currentInput = 'error';
-        } else {
+        } else if (Math.abs(result) < 1e7) {
+          // Round off float noise (0.1 + 0.2) only where 8 decimal places
+          // are representable. For huge results the multiply overflowed
+          // to Infinity and the display showed that instead of the answer.
           currentInput = String(Math.round(result * 100000000) / 100000000);
+        } else {
+          currentInput = String(result);
         }
         prevExpr = '';
         resetOnNext = true;
