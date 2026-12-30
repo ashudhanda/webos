@@ -33,6 +33,10 @@ const SnakeApp = (function() {
     try {
       high = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
     } catch (e) {}
+    // A stored value outside what a game can score (negative, or more
+    // than a full board: every cell past the starting 3, at 10 a food)
+    // is corrupt — it showed as the best and could never be beaten.
+    high = Math.max(0, Math.min((COLS * ROWS - 3) * 10, high));
 
     container.innerHTML = `
       <div class="snake-app" tabindex="0">
