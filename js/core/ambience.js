@@ -24,6 +24,7 @@ window.Ambience = (() => {
   var ctx = null;
   var master = null;
   var buffers = {};           // theme -> AudioBuffer cache
+  var loading = {};           // theme -> in-flight loadBuffer promise
   var current = null;         // { theme, source, gain } or null
   var desiredTheme = 'moon';
   var enabled = true;
@@ -49,9 +50,13 @@ window.Ambience = (() => {
 
   function loadBuffer(theme) {
     if (buffers[theme]) return Promise.resolve(buffers[theme]);
+    // Two setTheme calls for the same planet before the first decode
+    // landed each fetched and decoded the whole loop file. Share the
+    // in-flight promise; clear it on settle so a failed load can retry.
+    if (loading[theme]) return loading[theme];
     var c = ensureCtx();
     if (!c) return Promise.resolve(null);
-    return fetch('assets/themes/' + theme + '.ogg')
+    loading[theme] = fetch('assets/themes/' + theme + '.ogg')
       .then(function (res) {
         if (!res.ok) throw new Error('ambience fetch failed: ' + res.status);
         return res.arrayBuffer();
@@ -61,7 +66,12 @@ window.Ambience = (() => {
         buffers[theme] = buf;
         return buf;
       })
-      .catch(function () { return null; }); // silent fallback
+      .catch(function () { return null; }) // silent fallback
+      .then(function (buf) {
+        delete loading[theme];
+        return buf;
+      });
+    return loading[theme];
   }
 
   function startLooped(theme, buf, t) {
