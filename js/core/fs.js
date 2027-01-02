@@ -106,6 +106,15 @@ const FS = (function() {
     return name === '__proto__';
   }
 
+  // hasOwn: children is a plain object, so a bare children[name] lookup
+  // also finds Object.prototype members — 'toString' and 'constructor'
+  // looked like existing nodes (exists() true, read() returning ''),
+  // while mkdir('constructor') claimed the name was taken. Only own
+  // properties are real nodes.
+  function hasOwn(obj, name) {
+    return Object.prototype.hasOwnProperty.call(obj, name);
+  }
+
   // normalize and resolve relative/absolute paths
   function resolve(pathStr, cwd = HOME_PATH) {
     if (!pathStr || pathStr.trim() === '') return cwd;
@@ -149,6 +158,7 @@ const FS = (function() {
     for (let i = 0; i < parts.length; i++) {
       const part = parts[i];
       if (!curr || curr.type !== 'dir' || !curr.children) return null;
+      if (!hasOwn(curr.children, part)) return null;
       parent = curr;
       curr = curr.children[part];
       if (!curr) return null;
@@ -225,7 +235,7 @@ const FS = (function() {
 
     // refuse to clobber a directory: echo hi > Documents used to silently
     // replace the whole directory (and everything inside it) with a file
-    if (parentItem.node.children[fileName] && parentItem.node.children[fileName].type === 'dir') {
+    if (hasOwn(parentItem.node.children, fileName) && parentItem.node.children[fileName].type === 'dir') {
       throw new Error('is a directory');
     }
 
@@ -256,7 +266,7 @@ const FS = (function() {
 
     if (isReservedName(dirName) || dirName !== dirName.trim()) throw new Error('invalid name');
 
-    if (parentItem.node.children[dirName]) {
+    if (hasOwn(parentItem.node.children, dirName)) {
       throw new Error('file or directory already exists');
     }
 
@@ -320,7 +330,7 @@ const FS = (function() {
     }
     // renaming to the current name is a no-op, not a collision with itself
     if (newName === item.name) return true;
-    if (item.parent.children[newName]) throw new Error('destination already exists');
+    if (hasOwn(item.parent.children, newName)) throw new Error('destination already exists');
 
     item.parent.children[newName] = item.node;
     delete item.parent.children[item.name];
