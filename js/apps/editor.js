@@ -83,6 +83,33 @@ const EditorApp = (function() {
       statInfo.textContent = `Ln ${lineNum}, Col ${colNum}`;
     }
 
+    // saveNow: write immediately and report in the status bar. Shared
+    // by the autosave timer and ctrl/cmd+S.
+    function saveNow() {
+      if (saveTimeout) {
+        clearTimeout(saveTimeout);
+        saveTimeout = null;
+      }
+      try {
+        FS.write(currentPath, textarea.value);
+        stateEl.textContent = 'Saved';
+        stateEl.className = 'editor-status-state editor-status-saved';
+      } catch (e) {
+        stateEl.textContent = 'Save error';
+        stateEl.className = 'editor-status-state editor-status-unsaved';
+        return;
+      }
+      // Notify lives outside the try: if it is missing, a throw here
+      // used to land in the catch above and report "Save error" even
+      // though the file had just saved fine. Shown only once per
+      // session — autosave fires on every pause in typing, and a toast
+      // per save would spam the notification stack.
+      if (window.Notify && !savedToastShown) {
+        savedToastShown = true;
+        Notify.show(`Saved ${currentPath.split('/').pop()}`, 'info');
+      }
+    }
+
     function scheduleAutosave() {
       stateEl.textContent = 'Saving...';
       stateEl.className = 'editor-status-state editor-status-unsaved';
@@ -90,26 +117,7 @@ const EditorApp = (function() {
       if (saveTimeout) clearTimeout(saveTimeout);
 
       // autosave 500ms after typing stops
-      saveTimeout = setTimeout(() => {
-        try {
-          FS.write(currentPath, textarea.value);
-          stateEl.textContent = 'Saved';
-          stateEl.className = 'editor-status-state editor-status-saved';
-        } catch (e) {
-          stateEl.textContent = 'Save error';
-          stateEl.className = 'editor-status-state editor-status-unsaved';
-          return;
-        }
-        // Notify lives outside the try: if it is missing, a throw here
-        // used to land in the catch above and report "Save error" even
-        // though the file had just saved fine. Shown only once per
-        // session — autosave fires on every pause in typing, and a toast
-        // per save would spam the notification stack.
-        if (window.Notify && !savedToastShown) {
-          savedToastShown = true;
-          Notify.show(`Saved ${currentPath.split('/').pop()}`, 'info');
-        }
-      }, 500);
+      saveTimeout = setTimeout(saveNow, 500);
     }
 
     textarea.addEventListener('input', () => {
@@ -130,6 +138,14 @@ const EditorApp = (function() {
     // left alone so keyboard users can still tab back out of the
     // editor instead of being trapped in it
     textarea.addEventListener('keydown', (e) => {
+      // ctrl/cmd+S is muscle memory from every real editor — without
+      // this it opened the browser's save-page dialog over the OS.
+      // Flush the pending autosave right away instead.
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveNow();
+        return;
+      }
       if (e.key === 'Tab' && !e.shiftKey) {
         e.preventDefault();
         const start = textarea.selectionStart;
