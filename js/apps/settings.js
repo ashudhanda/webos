@@ -114,7 +114,11 @@ const SettingsApp = (function() {
 
       // applyTheme: shared by click and keyboard — the cards are divs,
       // so Enter/Space need an explicit keydown path to match the click.
-      function applyTheme(t) {
+      function applyTheme(t, sourceCard) {
+        // renderAppearance rebuilds the cards, which drops keyboard
+        // focus to <body> — a keyboard user applying a theme lost
+        // their place and had to tab back through the whole window.
+        const hadFocus = sourceCard && document.activeElement === sourceCard;
         document.documentElement.setAttribute('data-theme', t);
         try {
           localStorage.setItem('moonos-theme', t);
@@ -122,14 +126,21 @@ const SettingsApp = (function() {
         if (window.ThemeFX) window.ThemeFX.apply(t);
         if (window.Notify) Notify.show('Theme applied: ' + t, 'success');
         renderAppearance();
+        if (hadFocus) {
+          const card = contentEl.querySelector('.theme-card[data-theme="' + t + '"]');
+          if (card) card.focus();
+        }
       }
 
       contentEl.querySelectorAll('.theme-card').forEach((card) => {
-        card.addEventListener('click', () => applyTheme(card.getAttribute('data-theme')));
+        card.addEventListener('click', () => applyTheme(card.getAttribute('data-theme'), card));
         card.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            applyTheme(card.getAttribute('data-theme'));
+            // holding the key down auto-repeats keydown — without this
+            // guard it re-applied the theme (and re-toasted) ~30x/sec
+            if (e.repeat) return;
+            applyTheme(card.getAttribute('data-theme'), card);
           }
         });
       });
