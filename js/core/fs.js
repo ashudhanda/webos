@@ -59,6 +59,36 @@ const FS = (function() {
 
   let root = null;
 
+  // sanitizeNode: rebuild a saved node keeping only well-formed parts.
+  // The top-level check in load() can't see deeper damage: a null child
+  // crashed ls (reading .type of null), array children listed indices
+  // as file names, and a numeric file content came back from read() as
+  // a number. Drop unusable nodes, coerce scalar content to text.
+  function sanitizeNode(node) {
+    if (!node || typeof node !== 'object') return null;
+    if (node.type === 'file') {
+      const c = node.content;
+      const text = typeof c === 'string' ? c
+        : (typeof c === 'number' || typeof c === 'boolean') ? String(c) : '';
+      return { type: 'file', content: text };
+    }
+    if (node.type === 'dir') {
+      const clean = { type: 'dir', children: {} };
+      const kids = node.children;
+      if (kids && typeof kids === 'object' && !Array.isArray(kids)) {
+        for (const name of Object.keys(kids)) {
+          // '__proto__' can't be assigned into a plain object (it sets
+          // the prototype instead) — same reason writes reject it
+          if (name === '__proto__') continue;
+          const child = sanitizeNode(kids[name]);
+          if (child) clean.children[name] = child;
+        }
+      }
+      return clean;
+    }
+    return null;
+  }
+
   // load: restore the tree from localStorage. Seeds from defaultTree on
   // first run (or when saved data is corrupt/full) and persists the seed
   // immediately so refresh is stable even before any write happens.
@@ -70,8 +100,19 @@ const FS = (function() {
         // a saved value that parses but isn't a directory tree (a string,
         // a file node, a dir without children) used to load fine and then
         // crash every later write — treat it as corrupt and reseed
-        if (parsed && parsed.type === 'dir' && parsed.children && typeof parsed.children === 'object') {
-          root = parsed;
+        const clean = sanitizeNode(parsed);
+        if (clean && clean.type === 'dir') {
+          root = clean;
+          // the home dir anchors every default path; a tree saved
+          // without it (rmdir /home, hand-edited storage) left the
+          // terminal and editor pointing at a cwd that doesn't exist
+          if (!root.children.home || root.children.home.type !== 'dir') {
+            root.children.home = { type: 'dir', children: {} };
+          }
+          if (!root.children.home.children.ashu || root.children.home.children.ashu.type !== 'dir') {
+            root.children.home.children.ashu = { type: 'dir', children: {} };
+          }
+          save();
         } else {
           root = JSON.parse(JSON.stringify(defaultTree));
           save();
