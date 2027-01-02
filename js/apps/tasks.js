@@ -31,7 +31,13 @@ const TasksApp = (function() {
     // function), and entries without string text rendered as "undefined".
     // Keep only well-formed entries so one bad write can't brick the app.
     if (!Array.isArray(tasks)) tasks = [];
-    tasks = tasks.filter(t => t && typeof t.text === 'string');
+    // Blank-text entries render as empty rows with working buttons —
+    // the add form trims and rejects them, so only hand-edited or
+    // corrupt storage can hold one. And done must be a real boolean:
+    // a stored string "false" is truthy, so the task showed as
+    // completed (and "clear completed" deleted it) when it wasn't.
+    tasks = tasks.filter(t => t && typeof t.text === 'string' && t.text.trim() !== '');
+    tasks.forEach((t) => { t.done = t.done === true; });
     // Entries saved before ids existed have id === undefined, and the
     // delete handler filters by id — deleting one such task removed every
     // id-less task at once. Give each one a unique id on load. The same
