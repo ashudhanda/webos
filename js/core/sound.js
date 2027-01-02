@@ -18,7 +18,9 @@ const Sound = (function() {
         return null;
       }
     }
-    if (actx.state === 'suspended') {
+    // 'interrupted' is iOS Safari's version of suspended (a call or
+    // Siri took the audio session) — it needs the same resume()
+    if (actx.state === 'suspended' || actx.state === 'interrupted') {
       // resume() returns a promise that rejects when the browser still
       // blocks audio (no user gesture yet) — unhandled, that surfaced
       // as a console error on every boot sound. Silence is fine here:
@@ -33,7 +35,11 @@ const Sound = (function() {
   function vol() {
     const slider = document.getElementById('volume-slider');
     if (!slider) return 0.5;
-    return slider.value / 100;
+    // A non-numeric slider value made this NaN, and setValueAtTime
+    // throws on NaN — one bad value silenced every UI sound with an
+    // exception in the click handler. Clamp to a real 0..1.
+    const v = Number(slider.value) / 100;
+    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.5;
   }
 
   // tone: play a sine blip at `freq` Hz for `dur` seconds at gain `gainVal`,
