@@ -69,6 +69,7 @@ const PaintApp = (function() {
     let color = '#000000';
     let size = 5;
     let drawing = false;
+    let activePointerId = null;
     let startX = 0, startY = 0;
     let snapshot = null;
     const undoStack = [];
@@ -105,6 +106,7 @@ const PaintApp = (function() {
       if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
+      activePointerId = e.pointerId;
       const p = pos(e);
       drawing = true;
       startX = p.x;
@@ -123,7 +125,10 @@ const PaintApp = (function() {
     });
 
     canvas.addEventListener('pointermove', (e) => {
-      if (!drawing) return;
+      // only the pointer that started the stroke may extend it — a
+      // second finger touching down mid-draw sent its own moves, and
+      // the line jumped across to wherever that finger was
+      if (!drawing || e.pointerId !== activePointerId) return;
       const p = pos(e);
       if (tool === 'brush' || tool === 'eraser') {
         ctx.strokeStyle = strokeStyle();
@@ -149,8 +154,9 @@ const PaintApp = (function() {
     });
 
     function endStroke(e) {
-      if (!drawing) return;
+      if (!drawing || e.pointerId !== activePointerId) return;
       drawing = false;
+      activePointerId = null;
       snapshot = null;
       try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
     }
